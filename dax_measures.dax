@@ -1,0 +1,76 @@
+-- ============================================================================
+-- Bank Loan Analysis Dashboard - DAX Measures
+-- Table: financial_loan (39,000+ bank loan records)
+-- ============================================================================
+
+-- 1. Core KPIs
+Total Loan Applications =
+COUNT(financial_loan[id])
+
+Total Funded Amount =
+SUM(financial_loan[loan_amount])
+
+Total Amount Received =
+SUM(financial_loan[total_payment])
+
+Average Interest Rate =
+AVERAGE(financial_loan[int_rate])
+
+Average DTI =
+AVERAGE(financial_loan[dti])
+
+-- 2. Good Loan Metrics (Loan Status = "Fully Paid" or "Current")
+Good Loan Applications =
+CALCULATE(
+    [Total Loan Applications],
+    financial_loan[loan_status] IN {"Fully Paid", "Current"}
+)
+
+Good Loan Percentage =
+DIVIDE(
+    [Good Loan Applications],
+    [Total Loan Applications],
+    0
+)
+
+Good Loan Funded Amount =
+CALCULATE(
+    [Total Funded Amount],
+    financial_loan[loan_status] IN {"Fully Paid", "Current"}
+)
+
+Good Loan Amount Received =
+CALCULATE(
+    [Total Amount Received],
+    financial_loan[loan_status] IN {"Fully Paid", "Current"}
+)
+
+-- 3. Bad Loan Metrics (Loan Status = "Charged Off")
+Bad Loan Applications =
+CALCULATE(
+    [Total Loan Applications],
+    financial_loan[loan_status] = "Charged Off"
+)
+
+Bad Loan Percentage =
+DIVIDE(
+    [Bad Loan Applications],
+    [Total Loan Applications],
+    0
+)
+
+Bad Loan Funded Amount =
+CALCULATE(
+    [Total Funded Amount],
+    financial_loan[loan_status] = "Charged Off"
+)
+
+Bad Loan Amount Received =
+CALCULATE(
+    [Total Amount Received],
+    financial_loan[loan_status] = "Charged Off"
+)
+
+-- 4. Good Loan vs Bad Loan Amount Received Comparison
+Good vs Bad Loan Amount Received Variance =
+[Good Loan Amount Received] - [Bad Loan Amount Received]
